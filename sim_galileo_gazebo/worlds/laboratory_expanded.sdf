@@ -1,0 +1,754 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="laboratory">
+
+    <!-- ===== FÍSICA ===== -->
+    <physics name="default_physics" default="true" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- ===== PLUGINS ===== -->
+    <plugin filename="gz-sim-physics-system"        name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"  name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"        name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system"        name="gz::sim::systems::Contact"/>
+
+    <!-- ===== LUZ ===== -->
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+    </light>
+
+    <light name="ceiling_light_1" type="point">
+      <pose>0 0 3 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation><range>15</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.002</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light name="ceiling_light_2" type="point">
+      <pose>4 3 3 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation><range>15</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.002</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light name="ceiling_light_3" type="point">
+      <pose>-4 -3 3 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation><range>15</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.002</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <!-- Luces adicionales -->
+    <light name="ceiling_light_4" type="point">
+      <pose>-4 0 3 0 0 0</pose>
+      <diffuse>0.7 0.7 0.7 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <attenuation><range>12</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.002</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light name="ceiling_light_5" type="point">
+      <pose>4 -2 3 0 0 0</pose>
+      <diffuse>0.7 0.7 0.7 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <attenuation><range>12</range><constant>0.5</constant><linear>0.05</linear><quadratic>0.002</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- ===================================================== -->
+    <!-- SUELO                                                   -->
+    <!-- ===================================================== -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <surface><friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>30 30</size></plane></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- PAREDES  (laboratorio 12 x 10 m, altura 3 m)          -->
+    <!-- ===================================================== -->
+    <model name="wall_south">
+      <static>true</static><pose>0 -5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>12 0.15 3</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>12 0.15 3</size></box></geometry>
+        <material><ambient>0.85 0.85 0.82 1</ambient><diffuse>0.85 0.85 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_north">
+      <static>true</static><pose>0 5 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>12 0.15 3</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>12 0.15 3</size></box></geometry>
+        <material><ambient>0.85 0.85 0.82 1</ambient><diffuse>0.85 0.85 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_west">
+      <static>true</static><pose>-6 0 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.15 10 3</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.15 10 3</size></box></geometry>
+        <material><ambient>0.85 0.85 0.82 1</ambient><diffuse>0.85 0.85 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_east_top">
+      <static>true</static><pose>6 0 2.55 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.15 10 0.9</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.15 10 0.9</size></box></geometry>
+        <material><ambient>0.85 0.85 0.82 1</ambient><diffuse>0.85 0.85 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_east_left">
+      <static>true</static><pose>6 2.5 1.05 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.15 5 2.1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.15 5 2.1</size></box></geometry>
+        <material><ambient>0.85 0.85 0.82 1</ambient><diffuse>0.85 0.85 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_east_right">
+      <static>true</static><pose>6 -3 1.05 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.15 4 2.1</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.15 4 2.1</size></box></geometry>
+        <material><ambient>0.85 0.85 0.82 1</ambient><diffuse>0.85 0.85 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- COLUMNAS                                               -->
+    <!-- ===================================================== -->
+    <model name="pillar_ne"><static>true</static><pose>3 3 1.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 3</size></box></geometry>
+      <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material></visual></link>
+    </model>
+    <model name="pillar_nw"><static>true</static><pose>-3 3 1.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 3</size></box></geometry>
+      <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material></visual></link>
+    </model>
+    <model name="pillar_se"><static>true</static><pose>3 -3 1.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 3</size></box></geometry>
+      <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material></visual></link>
+    </model>
+    <model name="pillar_sw"><static>true</static><pose>-3 -3 1.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 3</size></box></geometry>
+      <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.75 0.75 0.75 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- MESAS / BANCOS DE TRABAJO (originales + nuevos)       -->
+    <!-- ===================================================== -->
+
+    <!-- Banco 1 - pared norte izquierdo -->
+    <model name="workbench_1"><static>true</static><pose>-4 4.6 0.375 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.08 0.75</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.08 0.75</size></box></geometry>
+      <material><ambient>0.55 0.35 0.15 1</ambient><diffuse>0.55 0.35 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="workbench_1_top"><static>true</static><pose>-4 4.6 0.76 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.8 0.04</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.8 0.04</size></box></geometry>
+      <material><ambient>0.4 0.25 0.1 1</ambient><diffuse>0.4 0.25 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Banco 2 - pared norte derecho -->
+    <model name="workbench_2"><static>true</static><pose>1 4.6 0.375 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.08 0.75</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.08 0.75</size></box></geometry>
+      <material><ambient>0.55 0.35 0.15 1</ambient><diffuse>0.55 0.35 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="workbench_2_top"><static>true</static><pose>1 4.6 0.76 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.8 0.04</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.8 0.04</size></box></geometry>
+      <material><ambient>0.4 0.25 0.1 1</ambient><diffuse>0.4 0.25 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Banco 3 - pared oeste -->
+    <model name="workbench_3"><static>true</static><pose>-5.6 -1 0.375 0 0 1.5708</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.08 0.75</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.08 0.75</size></box></geometry>
+      <material><ambient>0.55 0.35 0.15 1</ambient><diffuse>0.55 0.35 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="workbench_3_top"><static>true</static><pose>-5.6 -1 0.76 0 0 1.5708</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.8 0.04</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.8 0.04</size></box></geometry>
+      <material><ambient>0.4 0.25 0.1 1</ambient><diffuse>0.4 0.25 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Banco 4 - pared sur centro -->
+    <model name="workbench_4"><static>true</static><pose>-1 -4.6 0.375 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.08 0.75</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.08 0.75</size></box></geometry>
+      <material><ambient>0.55 0.35 0.15 1</ambient><diffuse>0.55 0.35 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="workbench_4_top"><static>true</static><pose>-1 -4.6 0.76 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.8 0.8 0.04</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.8 0.8 0.04</size></box></geometry>
+      <material><ambient>0.4 0.25 0.1 1</ambient><diffuse>0.4 0.25 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Mesa central de trabajo (isla) -->
+    <model name="center_table"><static>true</static><pose>0 0 0.375 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>2.0 0.08 0.75</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>2.0 0.08 0.75</size></box></geometry>
+      <material><ambient>0.5 0.3 0.1 1</ambient><diffuse>0.5 0.3 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="center_table_top"><static>true</static><pose>0 0 0.76 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>2.0 1.0 0.04</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>2.0 1.0 0.04</size></box></geometry>
+      <material><ambient>0.35 0.22 0.08 1</ambient><diffuse>0.35 0.22 0.08 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- ESTANTERÍAS (originales + nuevas)                     -->
+    <!-- ===================================================== -->
+
+    <!-- Estantería 1 - esquina NW -->
+    <model name="shelf_1_frame"><static>true</static><pose>-5.6 4.6 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.04 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.04 2.0</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_1_s1"><static>true</static><pose>-5.6 4.62 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_1_s2"><static>true</static><pose>-5.6 4.62 0.85 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_1_s3"><static>true</static><pose>-5.6 4.62 1.3 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_1_s4"><static>true</static><pose>-5.6 4.62 1.75 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Estantería 2 - pared sur -->
+    <model name="shelf_2_frame"><static>true</static><pose>4 -4.8 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.04 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.04 2.0</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_2_s1"><static>true</static><pose>4 -4.62 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_2_s2"><static>true</static><pose>4 -4.62 0.85 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_2_s3"><static>true</static><pose>4 -4.62 1.3 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_2_s4"><static>true</static><pose>4 -4.62 1.75 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Estantería 3 - pared este (junto al banco este) -->
+    <model name="shelf_3_frame"><static>true</static><pose>5.6 3.5 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.04 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.04 2.0</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_3_s1"><static>true</static><pose>5.6 3.32 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_3_s2"><static>true</static><pose>5.6 3.32 0.85 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_3_s3"><static>true</static><pose>5.6 3.32 1.3 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_3_s4"><static>true</static><pose>5.6 3.32 1.75 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Estantería 4 - pared sur izquierda -->
+    <model name="shelf_4_frame"><static>true</static><pose>-4 -4.8 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.04 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.04 2.0</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_4_s1"><static>true</static><pose>-4 -4.62 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_4_s2"><static>true</static><pose>-4 -4.62 0.85 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_4_s3"><static>true</static><pose>-4 -4.62 1.3 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <model name="shelf_4_s4"><static>true</static><pose>-4 -4.62 1.75 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.9 0.4 0.03</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.9 0.4 0.03</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- SILLAS (originales + nuevas)                           -->
+    <!-- ===================================================== -->
+    <model name="chair_1"><static>true</static><pose>-4 3.5 0.45 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.2 0.6 1</ambient><diffuse>0.2 0.2 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="chair_2"><static>true</static><pose>-3 3.5 0.45 0 0 0.5</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.2 0.6 1</ambient><diffuse>0.2 0.2 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="chair_3"><static>true</static><pose>1 3.5 0.45 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.2 0.6 1</ambient><diffuse>0.2 0.2 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="chair_4"><static>true</static><pose>2.2 3.5 0.45 0 0 -0.3</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.2 0.6 1</ambient><diffuse>0.2 0.2 0.6 1</diffuse></material></visual></link>
+    </model>
+    <!-- Sillas mesa central -->
+    <model name="chair_5"><static>true</static><pose>-0.7 0.8 0.45 0 0 3.14</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.5 0.2 1</ambient><diffuse>0.2 0.5 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="chair_6"><static>true</static><pose>0.7 0.8 0.45 0 0 3.14</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.5 0.2 1</ambient><diffuse>0.2 0.5 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="chair_7"><static>true</static><pose>-0.7 -0.8 0.45 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.5 0.2 1</ambient><diffuse>0.2 0.5 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="chair_8"><static>true</static><pose>0.7 -0.8 0.45 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.9</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.9</size></box></geometry>
+      <material><ambient>0.2 0.5 0.2 1</ambient><diffuse>0.2 0.5 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- CAJAS Y BIDONES (originales + nuevos)                 -->
+    <!-- ===================================================== -->
+    <model name="box_large_1"><static>true</static><pose>-1.5 -3.5 0.3 0 0 0.4</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.6 0.4 0.6</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.6 0.4 0.6</size></box></geometry>
+      <material><ambient>0.7 0.5 0.2 1</ambient><diffuse>0.7 0.5 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_large_2"><static>true</static><pose>-1.5 -3.5 0.9 0 0 0.4</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.6 0.4 0.6</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.6 0.4 0.6</size></box></geometry>
+      <material><ambient>0.65 0.45 0.18 1</ambient><diffuse>0.65 0.45 0.18 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_small_1"><static>true</static><pose>2 -2 0.15 0 0 0.8</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 0.3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+      <material><ambient>0.7 0.5 0.2 1</ambient><diffuse>0.7 0.5 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_small_2"><static>true</static><pose>2.35 -2 0.15 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 0.3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+      <material><ambient>0.6 0.4 0.15 1</ambient><diffuse>0.6 0.4 0.15 1</diffuse></material></visual></link>
+    </model>
+    <!-- Cajas adicionales dispersas -->
+    <model name="box_medium_1"><static>true</static><pose>4.5 2 0.25 0 0 0.2</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+      <material><ambient>0.8 0.6 0.2 1</ambient><diffuse>0.8 0.6 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_medium_2"><static>true</static><pose>4.5 2 0.75 0 0 0.2</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+      <material><ambient>0.75 0.55 0.18 1</ambient><diffuse>0.75 0.55 0.18 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_small_3"><static>true</static><pose>-2 2 0.15 0 0 1.1</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.3 0.3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+      <material><ambient>0.6 0.3 0.1 1</ambient><diffuse>0.6 0.3 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_small_4"><static>true</static><pose>-2.4 2.1 0.15 0 0 0.3</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.25 0.3</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.25 0.3</size></box></geometry>
+      <material><ambient>0.55 0.28 0.08 1</ambient><diffuse>0.55 0.28 0.08 1</diffuse></material></visual></link>
+    </model>
+    <!-- Caja grande de equipo en esquina -->
+    <model name="box_equipment_1"><static>true</static><pose>-5 -4 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.8 0.6 0.8</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.8 0.6 0.8</size></box></geometry>
+      <material><ambient>0.3 0.4 0.6 1</ambient><diffuse>0.3 0.4 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="box_equipment_2"><static>true</static><pose>-5 -4 1.2 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.8 0.6 0.8</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.8 0.6 0.8</size></box></geometry>
+      <material><ambient>0.25 0.35 0.55 1</ambient><diffuse>0.25 0.35 0.55 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Bidones originales -->
+    <model name="barrel_1"><static>true</static><pose>5 -1.5 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry>
+      <material><ambient>0.1 0.5 0.1 1</ambient><diffuse>0.1 0.5 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="barrel_2"><static>true</static><pose>5.4 -1.5 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry>
+      <material><ambient>0.1 0.5 0.1 1</ambient><diffuse>0.1 0.5 0.1 1</diffuse></material></visual></link>
+    </model>
+    <!-- Bidones adicionales -->
+    <model name="barrel_3"><static>true</static><pose>5 -2.1 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry>
+      <material><ambient>0.5 0.1 0.1 1</ambient><diffuse>0.5 0.1 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="barrel_4"><static>true</static><pose>5.4 -2.1 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.2</radius><length>0.8</length></cylinder></geometry>
+      <material><ambient>0.5 0.1 0.1 1</ambient><diffuse>0.5 0.1 0.1 1</diffuse></material></visual></link>
+    </model>
+    <!-- Bidón grande (200L) -->
+    <model name="barrel_large_1"><static>true</static><pose>-5.4 2.5 0.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.3</radius><length>1.0</length></cylinder></geometry>
+      <material><ambient>0.15 0.15 0.55 1</ambient><diffuse>0.15 0.15 0.55 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ===================================================== -->
+    <!-- EQUIPAMIENTO DE LABORATORIO                           -->
+    <!-- ===================================================== -->
+
+    <!-- Armario metálico (taquillas) junto pared oeste -->
+    <model name="locker_1"><static>true</static><pose>-5.7 1.5 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.4 0.5 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.4 0.5 2.0</size></box></geometry>
+      <material><ambient>0.55 0.6 0.55 1</ambient><diffuse>0.55 0.6 0.55 1</diffuse></material></visual></link>
+    </model>
+    <model name="locker_2"><static>true</static><pose>-5.7 2.1 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.4 0.5 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.4 0.5 2.0</size></box></geometry>
+      <material><ambient>0.55 0.6 0.55 1</ambient><diffuse>0.55 0.6 0.55 1</diffuse></material></visual></link>
+    </model>
+    <model name="locker_3"><static>true</static><pose>-5.7 2.7 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.4 0.5 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.4 0.5 2.0</size></box></geometry>
+      <material><ambient>0.55 0.6 0.55 1</ambient><diffuse>0.55 0.6 0.55 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Equipo electrónico / servidor en rack (pared este) -->
+    <model name="server_rack"><static>true</static><pose>5.7 1.5 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.4 0.6 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.4 0.6 2.0</size></box></geometry>
+      <material><ambient>0.1 0.1 0.12 1</ambient><diffuse>0.1 0.1 0.12 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Carrito de transporte -->
+    <model name="cart_1"><static>true</static><pose>3 -1 0.5 0 0 0.7</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.6 0.4 0.1</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.6 0.4 0.1</size></box></geometry>
+      <material><ambient>0.6 0.6 0.2 1</ambient><diffuse>0.6 0.6 0.2 1</diffuse></material></visual></link>
+    </model>
+    <!-- Segundo nivel del carrito -->
+    <model name="cart_1_shelf2"><static>true</static><pose>3 -1 0.9 0 0 0.7</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.6 0.4 0.1</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.6 0.4 0.1</size></box></geometry>
+      <material><ambient>0.6 0.6 0.2 1</ambient><diffuse>0.6 0.6 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Pizarra/panel en la pared norte (elemento delgado) -->
+    <model name="whiteboard"><static>true</static><pose>-1.5 4.92 1.5 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.5 0.05 1.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.5 0.05 1.0</size></box></geometry>
+      <material><ambient>0.95 0.95 0.95 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Extintor (cilindro rojo) en pared este -->
+    <model name="fire_extinguisher"><static>true</static><pose>5.85 -0.5 0.7 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.075</radius><length>0.5</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.075</radius><length>0.5</length></cylinder></geometry>
+      <material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Cubo de residuos (caja baja) -->
+    <model name="waste_bin_1"><static>true</static><pose>-2.5 4.0 0.2 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.35 0.35 0.4</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.35 0.35 0.4</size></box></geometry>
+      <material><ambient>0.9 0.8 0.0 1</ambient><diffuse>0.9 0.8 0.0 1</diffuse></material></visual></link>
+    </model>
+    <model name="waste_bin_2"><static>true</static><pose>0 4.0 0.2 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.35 0.35 0.4</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.35 0.35 0.4</size></box></geometry>
+      <material><ambient>0.1 0.6 0.1 1</ambient><diffuse>0.1 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Botella de gas comprimido (cilindros altos) -->
+    <model name="gas_cylinder_1"><static>true</static><pose>-5.7 -3.5 0.7 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.1</radius><length>1.4</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.1</radius><length>1.4</length></cylinder></geometry>
+      <material><ambient>0.15 0.3 0.85 1</ambient><diffuse>0.15 0.3 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="gas_cylinder_2"><static>true</static><pose>-5.4 -3.5 0.7 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.1</radius><length>1.4</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.1</radius><length>1.4</length></cylinder></geometry>
+      <material><ambient>0.85 0.85 0.1 1</ambient><diffuse>0.85 0.85 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="gas_cylinder_3"><static>true</static><pose>-5.1 -3.5 0.7 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.1</radius><length>1.4</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.1</radius><length>1.4</length></cylinder></geometry>
+      <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Palé de madera en el suelo (obstáculo plano) -->
+    <model name="pallet_1"><static>true</static><pose>-0.5 -2.5 0.075 0 0 0.3</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.2 0.8 0.15</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.2 0.8 0.15</size></box></geometry>
+      <material><ambient>0.6 0.4 0.2 1</ambient><diffuse>0.6 0.4 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="pallet_2"><static>true</static><pose>4 1 0.075 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.2 0.8 0.15</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.2 0.8 0.15</size></box></geometry>
+      <material><ambient>0.6 0.4 0.2 1</ambient><diffuse>0.6 0.4 0.2 1</diffuse></material></visual></link>
+    </model>
+    <!-- Caja sobre palé 2 -->
+    <model name="box_on_pallet"><static>true</static><pose>4 1 0.45 0 0 0.1</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.7 0.5 0.5</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.7 0.5 0.5</size></box></geometry>
+      <material><ambient>0.3 0.5 0.7 1</ambient><diffuse>0.3 0.5 0.7 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Maletín/caja de herramientas (caja pequeña plana) -->
+    <model name="toolbox_1"><static>true</static><pose>-4.8 4.3 0.8 0 0 0.2</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.45 0.2 0.2</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.45 0.2 0.2</size></box></geometry>
+      <material><ambient>0.8 0.3 0.05 1</ambient><diffuse>0.8 0.3 0.05 1</diffuse></material></visual></link>
+    </model>
+    <model name="toolbox_2"><static>true</static><pose>1.2 4.3 0.8 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.45 0.2 0.2</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.45 0.2 0.2</size></box></geometry>
+      <material><ambient>0.8 0.3 0.05 1</ambient><diffuse>0.8 0.3 0.05 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Objetos pequeños sobre la mesa central -->
+    <!-- Portátil (caja plana) -->
+    <model name="laptop_1"><static>true</static><pose>-0.3 0 0.8 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.35 0.25 0.02</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.35 0.25 0.02</size></box></geometry>
+      <material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <!-- Pantalla del portátil (caja delgada vertical) -->
+    <model name="laptop_1_screen"><static>true</static><pose>-0.3 -0.12 0.94 0 -0.4 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.33 0.02 0.22</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.33 0.02 0.22</size></box></geometry>
+      <material><ambient>0.15 0.15 0.15 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material></visual></link>
+    </model>
+    <!-- Taza de café (cilindro pequeño) -->
+    <model name="mug_1"><static>true</static><pose>0.4 0.2 0.83 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.04</radius><length>0.09</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.04</radius><length>0.09</length></cylinder></geometry>
+      <material><ambient>0.6 0.2 0.2 1</ambient><diffuse>0.6 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <!-- Carpeta/libreta (caja plana) -->
+    <model name="notebook_1"><static>true</static><pose>0.6 -0.1 0.79 0 0 0.5</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.21 0.15 0.02</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.21 0.15 0.02</size></box></geometry>
+      <material><ambient>0.1 0.1 0.6 1</ambient><diffuse>0.1 0.1 0.6 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Objeto esférico (bola de repuesto / pelota de sensor) -->
+    <model name="sphere_1"><static>false</static><pose>1.5 -3 0.12 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.5</mass><inertia><ixx>0.002</ixx><iyy>0.002</iyy><izz>0.002</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+        <collision name="col"><geometry><sphere><radius>0.12</radius></sphere></geometry></collision>
+        <visual name="vis"><geometry><sphere><radius>0.12</radius></sphere></geometry>
+        <material><ambient>0.9 0.4 0.0 1</ambient><diffuse>0.9 0.4 0.0 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Cono de señalización (cilindro naranja inclinado) -->
+    <model name="cone_1"><static>true</static><pose>0 -1 0.25 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.1</radius><length>0.5</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.1</radius><length>0.5</length></cylinder></geometry>
+      <material><ambient>0.95 0.4 0.0 1</ambient><diffuse>0.95 0.4 0.0 1</diffuse></material></visual></link>
+    </model>
+    <model name="cone_2"><static>true</static><pose>0.5 -1 0.25 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.1</radius><length>0.5</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.1</radius><length>0.5</length></cylinder></geometry>
+      <material><ambient>0.95 0.4 0.0 1</ambient><diffuse>0.95 0.4 0.0 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Tuberías horizontales en el suelo (obstáculos tipo pipeline) -->
+    <model name="pipe_1"><static>true</static><pose>2 -4 0.05 0 1.5708 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.05</radius><length>1.5</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.05</radius><length>1.5</length></cylinder></geometry>
+      <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material></visual></link>
+    </model>
+    <model name="pipe_2"><static>true</static><pose>2 -4.5 0.05 0 1.5708 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.05</radius><length>1.5</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.05</radius><length>1.5</length></cylinder></geometry>
+      <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Escalera de mano (apoyada en pared norte) -->
+    <!-- Peldaños izq/der -->
+    <model name="ladder_rail_l"><static>true</static><pose>4 4.75 1.3 0.3 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.06 0.06 2.6</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.06 0.06 2.6</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+    <model name="ladder_rail_r"><static>true</static><pose>4.4 4.75 1.3 0.3 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.06 0.06 2.6</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.06 0.06 2.6</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Monitor sobre banco 3 (pared oeste) -->
+    <model name="monitor_1"><static>true</static><pose>-5.6 -1 0.9 0 0 1.5708</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.08 0.35</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.08 0.35</size></box></geometry>
+      <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual></link>
+    </model>
+    <!-- Monitor sobre banco 1 -->
+    <model name="monitor_2"><static>true</static><pose>-4 4.3 0.97 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.08 0.35</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.08 0.35</size></box></geometry>
+      <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Impresora 3D (caja mediana) -->
+    <model name="printer_3d"><static>true</static><pose>1 4.3 0.97 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.4 0.4 0.45</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.4 0.4 0.45</size></box></geometry>
+      <material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Mesa auxiliar pequeña (para equipo de medición) -->
+    <model name="aux_table_1"><static>true</static><pose>-1.5 2 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.6 0.6 0.8</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.6 0.6 0.8</size></box></geometry>
+      <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual></link>
+    </model>
+    <!-- Equipo sobre la mesa auxiliar -->
+    <model name="equipment_box_1"><static>true</static><pose>-1.5 2 0.86 0 0 0.2</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.3 0.25 0.15</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.3 0.25 0.15</size></box></geometry>
+      <material><ambient>0.7 0.7 0.2 1</ambient><diffuse>0.7 0.7 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Bobina de cable en el suelo -->
+    <model name="cable_spool"><static>true</static><pose>3.5 -3.5 0.25 1.5708 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.25</radius><length>0.2</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.25</radius><length>0.2</length></cylinder></geometry>
+      <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Taburete alto (cilindro) -->
+    <model name="stool_1"><static>true</static><pose>-5 4.2 0.45 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.15</radius><length>0.9</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.15</radius><length>0.9</length></cylinder></geometry>
+      <material><ambient>0.3 0.2 0.1 1</ambient><diffuse>0.3 0.2 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="stool_2"><static>true</static><pose>1.8 4.2 0.45 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.15</radius><length>0.9</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.15</radius><length>0.9</length></cylinder></geometry>
+      <material><ambient>0.3 0.2 0.1 1</ambient><diffuse>0.3 0.2 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Planta en maceta (esfera verde baja) -->
+    <model name="plant_pot_1"><static>true</static><pose>5.5 4.5 0.15 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.15</radius><length>0.3</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.15</radius><length>0.3</length></cylinder></geometry>
+      <material><ambient>0.4 0.25 0.1 1</ambient><diffuse>0.4 0.25 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="plant_foliage_1"><static>true</static><pose>5.5 4.5 0.55 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><sphere><radius>0.2</radius></sphere></geometry></collision>
+      <visual name="vis"><geometry><sphere><radius>0.2</radius></sphere></geometry>
+      <material><ambient>0.1 0.55 0.1 1</ambient><diffuse>0.1 0.55 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="plant_pot_2"><static>true</static><pose>-5.5 -4.5 0.15 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><cylinder><radius>0.15</radius><length>0.3</length></cylinder></geometry></collision>
+      <visual name="vis"><geometry><cylinder><radius>0.15</radius><length>0.3</length></cylinder></geometry>
+      <material><ambient>0.4 0.25 0.1 1</ambient><diffuse>0.4 0.25 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="plant_foliage_2"><static>true</static><pose>-5.5 -4.5 0.55 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><sphere><radius>0.2</radius></sphere></geometry></collision>
+      <visual name="vis"><geometry><sphere><radius>0.2</radius></sphere></geometry>
+      <material><ambient>0.1 0.55 0.1 1</ambient><diffuse>0.1 0.55 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Contenedor de basura grande (cubo grande) -->
+    <model name="large_bin"><static>true</static><pose>5.3 4.3 0.4 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.5 0.5 0.8</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.5 0.5 0.8</size></box></geometry>
+      <material><ambient>0.1 0.1 0.7 1</ambient><diffuse>0.1 0.1 0.7 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Panel separador / mampara móvil -->
+    <model name="divider_1"><static>true</static><pose>-2 0.5 1.0 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>1.5 0.05 2.0</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>1.5 0.05 2.0</size></box></geometry>
+      <material><ambient>0.7 0.75 0.8 1</ambient><diffuse>0.7 0.75 0.8 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Caja de fusibles / cuadro eléctrico en pared -->
+    <model name="fuse_box"><static>true</static><pose>-5.92 4.0 1.8 0 0 0</pose>
+      <link name="link"><collision name="col"><geometry><box><size>0.05 0.3 0.4</size></box></geometry></collision>
+      <visual name="vis"><geometry><box><size>0.05 0.3 0.4</size></box></geometry>
+      <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual></link>
+    </model>
+
+  </world>
+</sdf>

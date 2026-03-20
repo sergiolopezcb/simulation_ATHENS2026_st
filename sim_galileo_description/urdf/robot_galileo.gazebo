@@ -1,0 +1,121 @@
+<?xml version="1.0" ?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Macro con parámetros específicos de Gazebo -->
+  <xacro:macro name="galileo_gazebo">
+
+    <xacro:property name="body_color" value="Gazebo/Red" />
+    <xacro:property name="wheel_color" value="Gazebo/Grey" />
+    <xacro:property name="cameras_color" value="Gazebo/Black" />
+    <xacro:property name="lidar_color" value="Gazebo/Blue" />
+
+    <gazebo reference="base_link">
+      <material>${body_color}</material>
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <self_collide>false</self_collide>
+      <gravity>true</gravity>
+    </gazebo>
+
+
+    <gazebo reference="lidar_1">
+      <material>${lidar_color}</material>
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <self_collide>false</self_collide>
+
+      <sensor name="rplidar_a1m8" type="gpu_lidar">
+        <pose>0 0 0 0 0 0</pose>
+
+        <!-- A1M8 típico: 5.5 Hz -->
+        <update_rate>5.5</update_rate>
+
+        <!-- topic interno de Gazebo -->
+        <topic>scan</topic>
+        <gz_frame_id>lidar_1</gz_frame_id>
+
+        <lidar>
+          <scan>
+            <horizontal>
+              <!-- 360 muestras ~ 1 grado -->
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159265</min_angle>
+              <max_angle> 3.14159265</max_angle>
+            </horizontal>
+          </scan>
+
+          <!-- Rango típico 0.15–12 m -->
+          <range>
+            <min>0.30</min>
+            <max>12.0</max>
+            <resolution>0.01</resolution>
+          </range>
+
+        </lidar>
+
+        <visualize>true</visualize>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="depth_camera_1">
+      <material>${cameras_color}</material>
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <self_collide>false</self_collide>
+    </gazebo>
+
+    <gazebo reference="web_camera_1">
+      <material>${cameras_color}</material>
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <self_collide>false</self_collide>
+    </gazebo>
+
+    <gazebo reference="right_wheel_1">
+      <material>${wheel_color}</material>
+      <mu1>2.0</mu1>      <!-- Fricción longitudinal (dirección de avance) -->
+      <mu2>0.5</mu2>      <!-- Fricción lateral (evita derrapaje sin bloquear giros) -->
+      <kp>1000000.0</kp>  <!-- Rigidez del contacto: rueda no se hunde en el suelo -->
+      <kd>100.0</kd>      <!-- Amortiguación del contacto: evita rebotes -->
+      <minDepth>0.001</minDepth>
+      <maxVel>1.0</maxVel>
+      <self_collide>false</self_collide>
+    </gazebo>
+
+    <gazebo reference="caster_1">
+      <material>${wheel_color}</material>
+      <mu1>0.01</mu1>     <!-- Fricción mínima (no cero, evita inestabilidad numérica) -->
+      <mu2>0.01</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>1.0</maxVel>
+      <self_collide>false</self_collide>
+    </gazebo>
+
+    <gazebo reference="left_wheel_1">
+      <material>${wheel_color}</material>
+      <mu1>2.0</mu1>      <!-- Fricción longitudinal (dirección de avance) -->
+      <mu2>0.5</mu2>      <!-- Fricción lateral (evita derrapaje sin bloquear giros) -->
+      <kp>1000000.0</kp>  <!-- Rigidez del contacto: rueda no se hunde en el suelo -->
+      <kd>100.0</kd>      <!-- Amortiguación del contacto: evita rebotes -->
+      <minDepth>0.001</minDepth>
+      <maxVel>1.0</maxVel>
+      <self_collide>false</self_collide>
+    </gazebo>
+
+
+    <gazebo>
+      <plugin filename="libgz_ros2_control-system.so"
+              name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <robot_param>robot_description</robot_param>
+        <robot_param_node>robot_state_publisher</robot_param_node>
+        <parameters>$(find sim_galileo_description)/config/ros2_controllers.yaml</parameters>
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+</robot>

@@ -1,0 +1,231 @@
+<?xml version="1.0" ?>
+<robot name="galileo_mk1" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+<xacro:arg name="use_ros2_control" default="true"/>
+<xacro:arg name="sim_mode" default="true"/>
+<xacro:arg name="use_gazebo" default="false"/>
+<xacro:arg name="prefix" default=""/>
+
+<!-- Includes -->
+<xacro:include filename="$(find sim_galileo_description)/urdf/materials.xacro" />
+<xacro:include filename="$(find sim_galileo_description)/urdf/robot_galileo.ros2control" />
+<xacro:include filename="$(find sim_galileo_description)/urdf/robot_galileo.gazebo" />
+
+
+<!-- Inyectamos ros2_control y el plugin SOLO una vez -->
+<xacro:if value="$(arg use_ros2_control)">
+  <xacro:galileo_ros2_control/>
+  <xacro:galileo_gazebo/>
+</xacro:if>
+
+
+
+<link name="base_link">
+  <inertial>
+    <origin xyz="-0.000574586336649417 -5.71816916254991e-17 0.12806590855183753" rpy="0 0 0"/>
+    <mass value="39.95423405478264"/>
+    <inertia ixx="0.622561" iyy="1.007565" izz="1.159736" ixy="-0.0" iyz="0.0" ixz="0.003005"/>
+  </inertial>
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="red"/>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="base_footprint"/>
+
+
+
+<link name="lidar_1">
+  <inertial>
+    <origin xyz="0.0 -8.425557414679486e-18 0.020291037091527353" rpy="0 0 0"/>
+    <mass value="2.118415749110731"/>
+    <inertia ixx="0.001683" iyy="0.001683" izz="0.002802" ixy="-0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.115 -0.0 -0.275" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/lidar_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="blue"/>
+  </visual>
+  <collision>
+    <origin xyz="0.115 -0.0 -0.275" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/lidar_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="depth_camera_1">
+  <inertial>
+    <origin xyz="1.4882866902765635e-07 9.71682373689027e-18 0.015064102564102622" rpy="0 0 0"/>
+    <mass value="0.45922499999999944"/>
+    <inertia ixx="0.000427" iyy="5.1e-05" izz="0.000408" ixy="0.0" iyz="0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.13818 -0.0 -0.245" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/depth_camera_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.13818 -0.0 -0.245" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/depth_camera_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="web_camera_1">
+  <inertial>
+    <origin xyz="0.005008403575456399 0.0 0.0" rpy="0 0 0"/>
+    <mass value="0.19467999999999885"/>
+    <inertia ixx="8.2e-05" iyy="4.3e-05" izz="4.3e-05" ixy="0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="-0.190355 -0.0 -0.13" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/web_camera_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="black"/>
+  </visual>
+  <collision>
+    <origin xyz="-0.190355 -0.0 -0.13" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/web_camera_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="right_wheel_1">
+  <inertial>
+    <origin xyz="-3.469446951953614e-17 -0.02477032116628755 -2.7755575615628914e-17" rpy="0 0 0"/>
+    <mass value="10.871603058147345"/>
+    <inertia ixx="0.030622" iyy="0.056893" izz="0.030622" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+
+  <visual>
+    <origin xyz="-0.045 0.155 -0.1" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/right_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+
+  <collision>
+    <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+    <geometry>
+      <cylinder radius="0.1" length="0.05"/>
+    </geometry>
+  </collision>
+</link>
+
+
+<link name="caster_1">
+  <inertial>
+    <origin xyz="-2.7755575615628914e-17 0.0 -0.013125000000000015" rpy="0 0 0"/>
+    <mass value="0.7049079416186007"/>
+    <inertia ixx="0.000224" iyy="0.000224" izz="0.000345" ixy="-0.0" iyz="-0.0" ixz="0.0"/>
+  </inertial>
+  <visual>
+    <origin xyz="0.15 -0.0 -0.035" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/caster_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+  <collision>
+    <origin xyz="0.15 -0.0 -0.035" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/caster_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+  </collision>
+</link>
+
+<link name="left_wheel_1">
+  <inertial>
+    <origin xyz="1.3877787807814457e-17 0.024595808043936074 -2.7755575615628914e-17" rpy="0 0 0"/>
+    <mass value="10.982579818635466"/>
+    <inertia ixx="0.03068" iyy="0.056943" izz="0.03068" ixy="-0.0" iyz="0.0" ixz="-0.0"/>
+  </inertial>
+
+  <visual>
+    <origin xyz="-0.045 -0.155 -0.1" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="file://$(find sim_galileo_description)/meshes/left_wheel_1.stl" scale="0.001 0.001 0.001"/>
+    </geometry>
+    <material name="silver"/>
+  </visual>
+
+  <collision>
+    <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+    <geometry>
+      <cylinder radius="0.1" length="0.05"/>
+    </geometry>
+  </collision>
+</link>
+
+
+<joint name="base_footprint_joint" type="fixed">
+  <parent link="base_footprint"/>
+  <child link="base_link"/>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+</joint>
+
+<joint name="lidar_joint" type="fixed">
+  <origin xyz="-0.115 0.0 0.275" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="lidar_1"/>
+</joint>
+
+<joint name="depth_camera_joint" type="fixed">
+  <origin xyz="0.13818 0.0 0.245" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="depth_camera_1"/>
+</joint>
+
+<joint name="web_camera_joint" type="fixed">
+  <origin xyz="0.190355 0.0 0.13" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="web_camera_1"/>
+</joint>
+
+<joint name="right_wheel_joint" type="continuous">
+  <origin xyz="0.045 -0.155 0.1" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="right_wheel_1"/>
+  <axis xyz="0.0 1.0 0.0"/>
+
+  <limit effort="80.0" velocity="10.0"/>
+  <dynamics damping="1.5" friction="1.0"/>
+</joint>
+
+<joint name="caster_joint" type="fixed">
+  <origin xyz="-0.15 0.0 0.035" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="caster_1"/>
+</joint>
+
+<joint name="left_wheel_joint" type="continuous">
+  <origin xyz="0.045 0.155 0.1" rpy="0 0 0"/>
+  <parent link="base_link"/>
+  <child link="left_wheel_1"/>
+  <axis xyz="0.0 1.0 0.0"/>
+
+  <limit effort="80.0" velocity="10.0"/>
+  <dynamics damping="1.5" friction="1.0"/>
+</joint>
+
+
+</robot>
